@@ -1,0 +1,85 @@
+# Scenario template
+# Each scenario describes one type of real entity your pipeline must handle.
+# Scenarios model input DIVERSITY (what kinds of real entities exist).
+# Profiles (in the catalog) model input QUALITY (how degraded the data is).
+# Keep them separate — the test matrix is scenarios x profiles.
+#
+# You need at least two scenarios:
+#   1. A well-documented representative case (the "normal" entity)
+#   2. A sparse or unknown case (minimal data, no relationship history)
+#
+# A good scenario stresses a specific part of the pipeline. If two scenarios
+# would produce similar outputs for all profiles, one is redundant.
+
+id: [snake_case_id]
+name: "[Human-readable name for reports and logs]"
+description: >
+  [2-4 sentences describing what real-world situation this scenario represents,
+  what makes it a distinct test case, and what the pipeline challenge is.
+  Be specific — a vague scenario produces vague skeletons and misses coverage.]
+
+entity:
+  # Describe the entity and the range of values for key fields.
+  # Use [min, max] ranges where the field varies across real examples.
+  # The skeleton generator samples randomly within these ranges.
+  [field_1]: [value or [min, max] range]
+  [field_2]: [value or [min, max] range]
+  segment: "[Which data quality tier or segment this entity typically falls in]"
+  tenure_range: [[min_years, max_years]]  # Replace with domain-equivalent if not time-based
+
+input_quality:
+  # Describe what the input data typically looks like for this entity type.
+  density: "[rich | medium | sparse]"  # How much data is usually present
+  substantive_record_count: [[min, max]]  # How many high-signal records exist
+  known_topics:
+    - "[domain-specific topic or theme present in data for this scenario]"
+    - "[another topic]"
+
+known_events:
+  # State changes or life events relevant to this entity type.
+  # Include probability so not all generated records have all events.
+  - type: "[event_type]"
+    probability: 0.0  # 0.0 to 1.0
+    timing: "[recent | past_N_months | historical | upcoming]"
+
+messy_profile_recommendation: "[profile_name]"
+# Which injection profile best exposes the failure modes for this scenario type.
+# Usually one of: typical, degraded, adversarial, or a domain-specific profile
+# you've added to the catalog.
+
+# -----------------------------------------------------------------
+# Example (e-commerce customer scenario — delete before use):
+#
+# id: high_value_dormant
+# name: "High-value customer gone quiet"
+# description: >
+#   A customer with strong historical purchase volume who has not placed
+#   an order in 12+ months. The pipeline challenge is distinguishing
+#   genuine dormancy from data quality failure — did they stop buying,
+#   or did order tracking break? Marketing emails continued throughout
+#   so event volume looks healthy.
+#
+# entity:
+#   lifetime_value_range: [2000, 15000]
+#   order_count_historical: [8, 40]
+#   months_since_last_order: [12, 36]
+#   segment: "lapsed_high_value"
+#   tenure_range: [2, 8]
+#
+# input_quality:
+#   density: medium
+#   substantive_record_count: [0, 3]  # Recent substantive events only
+#   known_topics:
+#     - repeat_purchase_history
+#     - marketing_email_opens
+#     - no_recent_transactions
+#
+# known_events:
+#   - type: last_purchase
+#     probability: 1.0
+#     timing: past_12_to_36_months
+#   - type: marketing_email_received
+#     probability: 0.9
+#     timing: recent
+#
+# messy_profile_recommendation: degraded

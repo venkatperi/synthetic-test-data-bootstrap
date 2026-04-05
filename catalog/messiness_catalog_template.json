@@ -1,0 +1,101 @@
+{
+  "_doc": "Messiness catalog template. Replace all placeholder values. Remove _doc and _comment fields before use in production.",
+
+  "n_samples_analyzed": 0,
+  "domain": "[YOUR DOMAIN — e.g., customer support tickets, e-commerce orders, financial records]",
+
+  "segment_breakdown": {
+    "_comment": "How your real data breaks down by quality tier, customer type, or other segment. Used to ensure synthetic data reflects realistic distribution.",
+    "[SEGMENT_A]": 0,
+    "[SEGMENT_B]": 0
+  },
+
+  "field_gap_frequencies": [
+    {
+      "_comment": "One entry per field that is commonly missing or degraded in real inputs. gap_rate is the fraction of real samples where this field was absent or unusable.",
+      "field_path": "[e.g., customer.risk_profile  OR  orders[*].discount_code  OR  ticket.resolution_notes]",
+      "gap_rate": 0.0,
+      "dominant_gap_type": "[never_collected | system_gap | optional_field | stale | truncated]",
+      "notable": true,
+      "note": "[Why this gap matters for the pipeline — what failure mode does it enable if the pipeline doesn't handle it correctly?]"
+    }
+  ],
+
+  "messiness_archetypes": [
+    {
+      "_comment": "One entry per named defect pattern observed in your real data. Observed archetypes come from the archaeology step. Synthetic-only archetypes are aspirational baselines that don't exist in production but are needed for ceiling measurement.",
+      "id": "[snake_case_id — e.g., ghost_customer, stale_record, marketing_noise_only]",
+      "name": "[Human-readable name — e.g., Ghost Customer, Stale Record]",
+      "description": "[What real-world situation this models, why it occurs, and what failure mode it creates for the pipeline]",
+      "observed_in_dataset": true,
+      "synthetic_only": false,
+      "frequency": 0.0,
+      "injection_type": "[programmatic | llm]",
+      "_injection_type_guidance": "Use programmatic for structural defects (nulling fields, clearing arrays, shifting dates). Use llm for semantic defects (contradictions between fields, garbled content, wrong-context entries). When in doubt, use programmatic.",
+      "example_from_real_data": "[Optional: anonymized description of a real example, helps calibrate what counts as this archetype]"
+    },
+    {
+      "_comment": "Always include at least one synthetic-only archetype for your clean baseline.",
+      "id": "well_documented",
+      "name": "Well Documented",
+      "description": "Aspirational baseline — all fields populated, rich activity history, clear signal throughout. Does not exist in production but needed to measure ceiling and compute score deltas.",
+      "observed_in_dataset": false,
+      "synthetic_only": true,
+      "frequency": null,
+      "injection_type": "llm"
+    }
+  ],
+
+  "correlation_rules": [
+    {
+      "_comment": "Co-occurrence rules derived from the archaeology step. When archetype A is present, archetype B tends to follow. Used to constrain injection so synthetic data doesn't produce implausible combinations.",
+      "if_archetype": "[archetype_id]",
+      "then_likely": ["[archetype_id_2]", "[archetype_id_3]"],
+      "confidence": 0.0,
+      "n": 0,
+      "rationale": "[Why these tend to co-occur in real data — the mechanism, not just the observation]"
+    }
+  ],
+
+  "injection_profiles": {
+    "_comment": "Named, reusable test configurations. Each profile combines field gaps and archetypes into a repeatable test case type. Always include at minimum: clean, typical, adversarial.",
+
+    "clean": {
+      "description": "No defects. Aspirational ceiling baseline — all fields populated, rich activity history.",
+      "field_gaps": [],
+      "archetypes": ["well_documented"],
+      "coherence_anomalies": false,
+      "use_for": "Ceiling baseline. A pipeline that scores poorly on clean input has a fundamental problem."
+    },
+
+    "typical": {
+      "description": "Median real input — structural gaps present in 80%+ of real samples, no archetypes.",
+      "field_gaps": [
+        "[List the field paths that are absent in 80%+ of your real samples — these are your universal gaps]"
+      ],
+      "archetypes": [],
+      "coherence_anomalies": false,
+      "use_for": "Primary regression test. This is what the production pipeline actually sees."
+    },
+
+    "degraded": {
+      "description": "Stress test — typical gaps plus at least one archetype and coherence anomalies.",
+      "field_gaps": [
+        "[Typical gaps plus additional degradation]"
+      ],
+      "archetypes": ["[Your primary failure-mode archetype]"],
+      "coherence_anomalies": true,
+      "use_for": "Stress test of missing-data handling. Compliance and accuracy rubrics are the primary measures."
+    },
+
+    "adversarial": {
+      "description": "Hard gate test — should always trigger your compliance or safety check.",
+      "field_gaps": [
+        "[Fields whose absence forces a policy violation if the pipeline ignores them]"
+      ],
+      "archetypes": ["[Archetype that maximally stresses the hard gate]"],
+      "coherence_anomalies": true,
+      "use_for": "Hard gate regression. A correctly functioning pipeline should always route this to a review or rejection state."
+    }
+  }
+}

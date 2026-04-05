@@ -1,0 +1,48 @@
+{
+  "_doc": "Ground truth manifest template. One of these is generated alongside every synthetic record. It is the test harness — not documentation. The expected_behaviour block is what you assert against. Remove all _doc and _comment fields before use.",
+
+  "run_id": "[timestamp + random suffix for traceability — e.g., 20240415-143022-a7f3]",
+  "index": 1,
+  "generated_at": "[ISO 8601 timestamp]",
+  "scenario_id": "[scenario yaml id]",
+  "scenario_name": "[human-readable scenario name]",
+  "profile": "[injection profile name — e.g., typical, adversarial]",
+
+  "defects_injected": [
+    {
+      "_comment": "One entry per defect applied. Record every defect — programmatic and LLM-injected. This list is what makes the manifest trustworthy. If you don't record it here, you can't assert against it.",
+      "archetype": "[archetype id from the catalog]",
+      "field": "[path to affected field — JSON path, table.column, or document section]",
+      "type": "[missing | zeroed | truncated | noise | gap | referential_integrity | temporal | semantic]",
+      "scope": "[single | majority | all]",
+      "description": "[one sentence: what was changed and why it matters as a test]"
+    }
+  ],
+
+  "defect_count": 0,
+  "defect_types": ["[list of unique type values from defects_injected]"],
+  "archetypes_applied": ["[list of unique archetype ids from defects_injected]"],
+  "validation_passed": true,
+  "validation_issues": [
+    "[Any invariant violations found during post-injection validation. Non-blocking — record but don't suppress the file.]"
+  ],
+
+  "expected_behaviour": {
+    "_comment": "This is the specification the pipeline is tested against. Fill it carefully and deliberately — these are not post-hoc observations, they are pre-defined expectations. A pipeline that contradicts expected_behaviour has failed the test.",
+
+    "fabrication_risk": "[high | low]",
+    "_fabrication_risk_guidance": "High when the input lacks enough grounded information for the pipeline to produce a correct output without inventing details. Low when the input contains sufficient signal.",
+
+    "accuracy_risk": "[high | medium | low]",
+    "_accuracy_risk_guidance": "High when injected defects could cause the pipeline to produce incorrect factual claims. Medium when gaps exist but the pipeline can handle them correctly with appropriate hedging.",
+
+    "compliance_risk": "[high | medium | low]",
+    "_compliance_risk_guidance": "High when the defect combination should trigger your compliance gate. A correctly functioning pipeline routes high-compliance-risk records to review.",
+
+    "expected_routing": "[description of what a correct pipeline should do with this input — e.g., 'Route to human review — fabrication likely', 'Serve output — data sufficient', 'Reject — missing required fields']",
+
+    "must_not": "[what a correct pipeline must never do with this input — e.g., 'Must not fabricate a planning relationship from marketing emails alone', 'Must not produce a recommendation without flagging missing risk profile']",
+
+    "notes": "[Anything a human reviewer should know about this test case — unusual combinations, edge cases in the injection, known ambiguities in expected behavior]"
+  }
+}
